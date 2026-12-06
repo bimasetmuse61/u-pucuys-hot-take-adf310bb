@@ -21,8 +21,15 @@ def main() -> None:
         raise ValueError("hot take must be a single clean line")
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
-    with open(os.path.join(output_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(output_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(HOT_TAKE + "\n")
+    # Gate counts the file as written, trailing newline included:
+    # re-read and confirm it still fits the 1-199 character gate.
+    with open(path, encoding="utf-8") as f:
+        written = f.read()
+    if not 1 <= len(written) <= 199 or not written.strip():
+        raise ValueError("written entry.txt fails the 1-199 character gate")
 
 
 if __name__ == "__main__":
